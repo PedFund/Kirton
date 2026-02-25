@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Innovation Propensity Assessment</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --background-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .intro {
+            background-color: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .question-card {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 0;
+        }
+
+        .question-card:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .option-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #64748b;
+        }
+
+        .option-label input {
+            margin-bottom: 8px;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            max-width: 400px;
+            margin: 0 auto -10px auto;
+            font-size: 0.8em;
+            color: #94a3b8;
+            padding: 0 10px;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background-color 0.2s;
+        }
+
+        .submit-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        #result-container {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #ecfdf5;
+            border: 1px solid #10b981;
+            text-align: center;
+        }
+
+        .score-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #047857;
+            margin: 10px 0;
+        }
+
+        .result-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .error {
+            color: #ef4444;
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 500;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Innovation Propensity Assessment</h1>
+    <h3 style="text-align: center; color: #64748b;">«Kirton's indicator»</h3>
+    
+    <div class="intro">
+        <p>This test allows you to decide where between the two extreme points of the scale (from Superadapter to Superinnovator) your way of thinking is placed.</p>
+        <p><strong>Evaluate on a 5-point scale</strong> the degree to which your preferences correspond to the judgments below:<br>
+        (1 = Minimum correspondence, 5 = Maximum correspondence).</p>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <div id="error-msg" class="error">Please answer all 32 questions before submitting.</div>
+        <button type="submit" class="submit-btn">Calculate Result</button>
+    </form>
+
+    <div id="result-container">
+        <h2>Your Results</h2>
+        <div class="score-display">Score: <span id="score-value">0</span></div>
+        <div class="result-title" id="result-type">Type</div>
+        <p id="result-desc"></p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        "I like people who have changed several professions in their lives.",
+        "I am not afraid of meetings and contacts with previously unfamiliar people.",
+        "Generating ideas is one of my natural qualities.",
+        "I tend to get carried away by ideas that come to my mind.",
+        "I feel comfortable working in a team with people who are ready to accept and communicate my ideas.",
+        "I am keenly interested in the results of the new activities of my colleagues.",
+        "I am ready to take on new work that I find interesting, despite the danger of failure.",
+        "I am ready to give up the interests of my career in order to take part in new interesting activities.",
+        "I am ready to invest personal money in a risky event.",
+        "I like people who are inclined to take risks.",
+        "I often surprise colleagues with extraordinary proposals.",
+        "Many people consider me an insufficiently disciplined person.",
+        "I often question generally accepted postulates.",
+        "When receiving a task from the manager, I often doubt its correctness and expediency.",
+        "Many people consider me a troublemaker in the team.",
+        "I am able to 'infect' others with my ideas.",
+        "I generate many new ideas, some of which later I myself recognise as unreasonable.",
+        "Many of my proposals are considered unacceptable by others.",
+        "Often my proposals, which met initially with protest, were later recognised by the majority of people associated with them.",
+        "I believe that the best solution to any problem is to radically overhaul the system.",
+        "Overly pedantic people annoy me.",
+        "I am ready to meet the majority of others in defending my ideas.",
+        "I love to explore new areas of knowledge.",
+        "When walking, I prefer to walk different routes.",
+        "I am not afraid to take a job in an emerging organisation.",
+        "I go on trips to new, unknown places with interest.",
+        "If funds allowed, I would change cars as often as possible.",
+        "I am willing to invest personal savings in the creation of a venture.",
+        "I am ready to initiate the creation and head of a venture enterprise.",
+        "I highly value personal freedom and the opportunity to take initiative (even to the detriment of my comfort).",
+        "I don't like overly cautious people.",
+        "I appreciate the autonomy in my work."
+    ];
+
+    const container = document.getElementById('questions-container');
+
+    // Generate questions HTML
+    questions.forEach((q, index) => {
+        const qNum = index + 1;
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        
+        let radioButtons = '';
+        for(let i = 1; i <= 5; i++) {
+            radioButtons += `
+                <label class="option-label">
+                    <input type="radio" name="q${qNum}" value="${i}" required>
+                    ${i}
+                </label>
+            `;
+        }
+
+        card.innerHTML = `
+            <div class="question-text">${qNum}. ${q}</div>
+            <div class="scale-labels">
+                <span>Min</span>
+                <span>Max</span>
+            </div>
+            <div class="options">
+                ${radioButtons}
+            </div>
+        `;
+        container.appendChild(card);
+    });
+
+    // Handle form submission
+    document.getElementById('quiz-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        document.getElementById('error-msg').style.display = 'none';
+
+        let totalScore = 0;
+        const formData = new FormData(this);
+        
+        // Check if all 32 questions are answered
+        let answeredCount = 0;
+        for (let value of formData.values()) {
+            totalScore += parseInt(value);
+            answeredCount++;
+        }
+
+        if (answeredCount < 32) {
+            document.getElementById('error-msg').style.display = 'block';
+            return;
+        }
+
+        // Determine result category
+        let type = "";
+        let desc = "";
+
+        if (totalScore >= 32 && totalScore <= 54) {
+            type = "Superadapter";
+            desc = "Attitude: Rejection of innovation.<br>Traits: Accurate, methodical, solves problems in proven ways, generates safe ideas, provides stability.";
+        } else if (totalScore >= 55 && totalScore <= 75) {
+            type = "Adapter";
+            desc = "Attitude: Resistance to innovation.<br>Traits: Prefers stability, makes improvements to existing systems rather than changing them completely.";
+        } else if (totalScore >= 76 && totalScore <= 95) {
+            type = "Weakly Expressed Adapter";
+            desc = "Attitude: Indifferent attitude / Tolerance for innovation.<br>Traits: Balances between proven methods and minor innovations.";
+        } else if (totalScore >= 96 && totalScore <= 117) {
+            type = "Weakly Expressed Innovator";
+            desc = "Attitude: Acceptance of innovation and adaptation to it.<br>Traits: Open to new ideas and methods, willing to challenge the status quo moderately.";
+        } else if (totalScore >= 118 && totalScore <= 137) {
+            type = "Innovator";
+            desc = "Attitude: Desire for innovation.<br>Traits: Constantly looks for new solutions, often questions rules, focuses on redefining problems.";
+        } else if (totalScore >= 138 && totalScore <= 160) {
+            type = "Superinnovator";
+            desc = "Attitude: Need for innovation.<br>Traits: Thinks out of the ordinary, generates risky ideas, calls basic provisions into question, defies rules.";
+        }
+
+        // Display results
+        document.getElementById('score-value').innerText = totalScore;
+        document.getElementById('result-type').innerText = type;
+        document.getElementById('result-desc').innerHTML = desc;
+        
+        document.getElementById('quiz-form').style.display = 'none';
+        document.getElementById('result-container').style.display = 'block';
+        window.scrollTo(0, 0);
+    });
+</script>
+
+</body>
+</html>
